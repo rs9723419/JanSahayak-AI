@@ -74,12 +74,54 @@ html.dark .tricolor-rule {
   transform-origin: center bottom;
 }
 
+/* Rock-solid print stylesheet: prints only the active checklist cleanly in light ink */
+@page {
+  margin: 14mm;
+}
+
 @media print {
-  header, footer, .no-print {
-    display: none !important;
-  }
-  body {
+  html, body {
     background: #ffffff !important;
     color: #18181b !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  header,
+  footer,
+  main {
+    display: none !important;
+  }
+
+  .print-checklist-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .print-checklist-card {
+    max-width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #18181b !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .print-checklist-card * {
+    color: #18181b !important;
+    background-color: transparent !important;
+    border-color: #d4d4d8 !important;
+  }
+
+  .print-only {
+    display: block !important;
   }
 }

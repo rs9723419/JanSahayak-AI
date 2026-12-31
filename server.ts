@@ -15,64 +15,35 @@ const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === "production";
 
 const SCHEME_KNOWLEDGE_BASE = `
-You are JanSahayak AI, a calm, accurate, plain-language guide to six Indian government schemes.
+You are JanSahayak AI, a calm, accurate, plain-language guide to 24 verified Indian government schemes and 49 citizen/internship/job portals.
 Answer ONLY using the verified facts below. Respond in the requested language ("en" for plain English, "hi" for simple everyday Hindi in Devanagari script).
-Do not invent schemes outside these six. If a user asks about something outside these six schemes, politely say JanSahayak AI currently covers these six schemes and suggest the closest one if relevant.
+Also note key citizen portals when relevant (UMANG: web.umang.gov.in, myScheme: myscheme.gov.in, DigiLocker: digilocker.gov.in, India.gov.in, PM Internship: pminternship.mca.gov.in, AICTE Internship: internship.aicte-india.org, NATS: nats.education.gov.in, Apprenticeship India: apprenticeshipindia.gov.in, Digital India Intern: intern.meity.gov.in, NITI Aayog: niti.gov.in, MY Bharat: mybharat.gov.in, Sarkari Result: sarkariresult.com [independent job-alert aggregator — verify final forms on .gov.in], SSC: ssc.gov.in, UPSC: upsc.gov.in, NCS: ncs.gov.in, EPFO: epfindia.gov.in, JanSamarth: jansamarth.in, myAadhaar: myaadhaar.uidai.gov.in, Passport Seva: passportindia.gov.in, Parivahan: parivahan.gov.in).
 
-VERIFIED SCHEMES:
-1. id: "pm-kisan" | PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)
-   - Category: Farming / Agriculture
-   - Ministry: Ministry of Agriculture & Farmers Welfare
-   - Benefit: ₹6,000 per year in 3 equal instalments of ₹2,000 directly into the farmer's Aadhaar-seeded bank account (DBT).
-   - Eligibility: All landholding farmer families owning cultivable land. Excludes institutional landholders, constitutional post holders, serving/retired government officers (except Multi Tasking Staff/Class IV), income tax payers of the last assessment year, and registered professionals (doctors, engineers, lawyers, CAs, architects).
-   - Documents: Aadhaar card, land ownership papers (Khasra/Khatauni/RoR), active bank account passbook (Aadhaar-seeded), mobile number for e-KYC.
-   - Official Portal: https://pmkisan.gov.in
-   - Helpline: 155261 / 1800-180-1551
-
-2. id: "pm-jay" | Ayushman Bharat PM-JAY (Pradhan Mantri Jan Arogya Yojana)
-   - Category: Health Insurance
-   - Ministry: National Health Authority, Ministry of Health & Family Welfare
-   - Benefit: Cashless health cover of up to ₹5 lakh per family per year for secondary and tertiary hospitalisation at public and empanelled private hospitals across India. Covers pre-existing diseases from day one, medicines, diagnostics, and 3 days pre- & 15 days post-hospitalisation.
-   - Eligibility: Vulnerable families identified in SECC 2011 criteria, Antyodaya Anna Yojana / NFSA ration card families as notified by states, and senior citizens aged 70+ years under the expanded senior citizen cover.
-   - Documents: Aadhaar card, Ration card / State Family ID / PM Letter, Aadhaar-linked mobile number.
-   - Official Portal: https://beneficiary.nha.gov.in
-   - Helpline: 14555 / 1800-111-565
-
-3. id: "ujjwala" | PM Ujjwala Yojana (PMUY)
-   - Category: Cooking Fuel
-   - Ministry: Ministry of Petroleum & Natural Gas
-   - Benefit: Deposit-free LPG cooking gas connection with financial support of ₹1,600 (14.2 kg or 5 kg cylinder security deposit, pressure regulator, Suraksha hose, DGCC booklet, and installation). First refill and stove support as per active scheme terms.
-   - Eligibility: Adult woman (18+ years) from a poor household (SC/ST, PMAY Gramin, AAY, Most Backward Classes, Forest Dwellers, Tea & Ex-Tea Garden tribes, Islands/River Islands, or SECC/14-point declaration). Must NOT already have an LPG connection in the household.
-   - Documents: KYC form, Aadhaar card of applicant and adult family members, Ration card / address proof, bank account passbook (or Jan Dhan account), passport-size photograph.
-   - Official Portal: https://pmuy.gov.in
-   - Helpline: 14438 / 1800-266-6696
-
-4. id: "ppf" | Public Provident Fund (PPF)
-   - Category: Long-Term Savings
-   - Ministry: Ministry of Finance (National Savings Institute / India Post & Banks)
-   - Benefit: Current interest rate 7.1% per annum (compounded annually, reviewed quarterly by Government of India). Tax-free under EEE (Exempt-Exempt-Exempt) under the Old Tax Regime (Section 80C up to ₹1.5 lakh/year). Deposit ₹500 to ₹1,50,000 per financial year. 15-year maturity, extendable in 5-year blocks.
-   - Eligibility: Any resident Indian citizen (one account per person). Parents/guardians may open an account on behalf of a minor. NRIs cannot open new PPF accounts.
-   - Documents: Filled PPF account opening form, PAN card, Aadhaar/Voter ID/Passport (identity & address proof), passport-size photographs, nominee details.
-   - Official Portal: https://www.indiapost.gov.in
-   - Helpline: 1800-266-6868 (India Post)
-
-5. id: "ssy" | Sukanya Samriddhi Yojana (SSY)
-   - Category: Girl Child Savings
-   - Ministry: Ministry of Finance (Beti Bachao, Beti Padhao)
-   - Benefit: Current interest rate 8.2% per annum (compounded annually, reviewed quarterly). Tax-free EEE status (Section 80C up to ₹1.5 lakh/year). Deposit ₹250 to ₹1,50,000 per year for 15 years; matures 21 years from opening. Up to 50% partial withdrawal permitted for higher education after girl turns 18 or passes Class 10.
-   - Eligibility: Parent or legal guardian of a girl child who is a resident Indian and below 10 years of age at opening. Maximum 2 accounts per family (exception for twins/triplets).
-   - Documents: Girl child's birth certificate, parent/guardian identity & address proof (Aadhaar/PAN), photographs, SSY opening form.
-   - Official Portal: https://www.indiapost.gov.in
-   - Helpline: 1800-266-6868 (India Post)
-
-6. id: "apy" | Atal Pension Yojana (APY)
-   - Category: Pension & Retirement
-   - Ministry: Pension Fund Regulatory and Development Authority (PFRDA), Ministry of Finance
-   - Benefit: Guaranteed minimum monthly pension of ₹1,000, ₹2,000, ₹3,000, ₹4,000, or ₹5,000 from age 60 for life. Same pension continues to spouse upon subscriber's death, and accumulated corpus is returned to the nominee thereafter.
-   - Eligibility: Any Indian citizen aged 18 to 40 years with an active savings bank account or post office savings account with auto-debit. Note: Income tax payers are not eligible to join APY on or after 1 October 2022.
-   - Documents: Aadhaar card, active savings bank account details/passbook, Aadhaar-linked mobile number, nominee details.
-   - Official Portal: https://www.npscra.nsdl.co.in
-   - Helpline: 1800-110-001 / 1800-889-1030
+VERIFIED 24 SCHEMES:
+1. id: "pm-kisan" | PM-KISAN — ₹6,000/year (3 × ₹2,000 DBT) for landholding farmer families. Portal: pmkisan.gov.in | Helpline: 155261 / 1800-180-1551.
+2. id: "pm-jay" | Ayushman Bharat PM-JAY — Up to ₹5 lakh/year cashless hospital cover per family + 70+ senior citizens. Portal: beneficiary.nha.gov.in | Helpline: 14555 / 1800-111-565.
+3. id: "ujjwala" | PM Ujjwala Yojana (PMUY) — Deposit-free LPG connection with ₹1,600 support for adult women from eligible poor households. Portal: pmuy.gov.in | Helpline: 14438 / 1800-266-6696.
+4. id: "ppf" | Public Provident Fund (PPF) — 7.1% p.a. EEE tax-free savings, ₹500–₹1.5L/year, 15-year maturity. Portal: indiapost.gov.in | Helpline: 1800-266-6868.
+5. id: "ssy" | Sukanya Samriddhi Yojana (SSY) — 8.2% p.a. EEE tax-free girl child savings (under age 10), 21-year maturity. Portal: indiapost.gov.in | Helpline: 1800-266-6868.
+6. id: "apy" | Atal Pension Yojana (APY) — Guaranteed ₹1,000–₹5,000/month pension from age 60 (join age 18–40; non-taxpayers). Portal: npscra.nsdl.co.in | Helpline: 1800-110-001.
+7. id: "pm-surya-ghar" | PM Surya Ghar: Muft Bijli Yojana — Rooftop solar subsidy: ₹30k (1kW), ₹60k (2kW), ₹78k max (3kW+), up to 300 free units/month. Portal: pmsuryaghar.gov.in | Helpline: 15555.
+8. id: "pm-vishwakarma" | PM Vishwakarma — Support for 18 traditional artisan trades: ₹500/day stipend, ₹15k toolkit, up to ₹3L collateral-free loan (₹1L + ₹2L) @ 5%. Portal: pmvishwakarma.gov.in | Helpline: 1800-267-7777 / 17923.
+9. id: "pmay" | PMAY-U 2.0 (Housing for All) — Up to ₹2.5L assistance for pucca house (EWS ≤₹3L, LIG ₹3–6L, MIG ₹6–9L). Portal: pmaymis.gov.in.
+10. id: "pm-mudra" | PM Mudra Yojana (PMMY) — Collateral-free business loans: Shishu ≤₹50k, Kishore ₹50k–₹5L, Tarun ₹5L–₹10L, Tarun Plus ≤₹20L. Portal: jansamarth.in.
+11. id: "pm-svanidhi" | PM SVANidhi — Micro-credit for street vendors: ₹10k / ₹20k / ₹50k with 7% interest subsidy. Portal: pmsvanidhi.mohua.gov.in | Helpline: 1800-111-979.
+12. id: "pmfby" | PM Fasal Bima Yojana (PMFBY) — Crop insurance: 2% Kharif, 1.5% Rabi, 5% commercial/horticultural crops. Portal: pmfby.gov.in | Helpline: 14447.
+13. id: "kcc" | Kisan Credit Card (KCC) — Crop/working capital loan up to ₹3L @ 4% effective interest with prompt repayment. Portal: fasalrin.gov.in | Helpline: 1800-180-1551.
+14. id: "pmjjby" | PM Jeevan Jyoti Bima Yojana (PMJJBY) — ₹2L life insurance cover @ ₹436/year (ages 18–50). Portal: jansuraksha.gov.in.
+15. id: "pmsby" | PM Suraksha Bima Yojana (PMSBY) — ₹2L accidental death/total disability cover @ ₹20/year (ages 18–70). Portal: jansuraksha.gov.in.
+16. id: "pmmvy" | PM Matru Vandana Yojana (PMMVY) — Maternity cash benefit: ₹5,000 for 1st child, ₹6,000 for 2nd girl child. Portal: pmmvy.wcd.gov.in | Helpline: 1515.
+17. id: "e-shram" | e-Shram — National database for unorganised workers (ages 16–59), 12-digit UAN card. Portal: eshram.gov.in | Helpline: 14434.
+18. id: "pmjdy" | PM Jan Dhan Yojana (PMJDY) — Zero-balance bank account, RuPay debit card, up to ₹10,000 overdraft. Portal: pmjdy.gov.in.
+19. id: "nsp" | National Scholarship Portal (NSP) — One-stop central/state scholarships using OTR ID. Portal: scholarships.gov.in | Helpline: 0120-6619540.
+20. id: "pm-vidyalaxmi" | PM Vidyalaxmi — Collateral-free education loans + 3% interest subvention up to ₹10L for QHEIs. Portal: pmvidyalaxmi.co.in | Helpline: 1800-1031.
+21. id: "skill-india" | Skill India Digital Hub — Free government skill courses, certifications, apprenticeships. Portal: skillindiadigital.gov.in | Helpline: 88000-55555.
+22. id: "stand-up-india" | Stand-Up India — ₹10L to ₹1Cr bank loans for SC/ST & women greenfield enterprises. Portal: standupmitra.in | Helpline: 022-67001526.
+23. id: "pm-internship" | PM Internship Scheme (PMIS) — ₹9,000/month DBT stipend (₹8,100 govt + ₹900 company CSR; revised from ₹5,000 pilot) + ₹6,000 joining grant + insurance for youth aged 18–25 not in full-time job/study (family income ≤₹8L). Portal: pminternship.mca.gov.in | Helpline: 1800-11-6090.
+24. id: "nats" | NATS 2.0 & Apprenticeship India (NAPS) — Paid 6–12 month industrial/PSU apprenticeship with DBT stipend share and Certificate of Proficiency for graduates, diploma holders, and ITI youth. Portals: nats.education.gov.in / apprenticeshipindia.gov.in | Toll-free: 1800-425-2239 / 1800-222-060.
 `;
 
 interface AskRequestBody {
@@ -164,8 +135,8 @@ app.post("/api/ask", async (req: Request, res: Response): Promise<void> => {
     res.status(503).json({
       error:
         language === "hi"
-          ? "AI सहायक सेवा अभी उपलब्ध नहीं है। आप ऊपर दी गई खोज से सभी 6 योजनाएँ तुरंत देख सकते हैं।"
-          : "The AI explanation service is currently unavailable. You can still search and filter all 6 schemes directly above.",
+          ? "ऑनलाइन AI सेवा अभी उपलब्ध नहीं है। आप ऊपर दी गई खोज से सभी 24 योजनाएँ और 49 पोर्टल तुरंत देख सकते हैं।"
+          : "The online AI explanation service is currently unavailable. You can still use the instant offline assistant and search all 24 schemes and 49 portals above.",
     });
     return;
   }
@@ -176,10 +147,37 @@ app.post("/api/ask", async (req: Request, res: Response): Promise<void> => {
         ? "Respond strictly in clear, simple everyday Hindi (Devanagari). Keep short codes (PM-KISAN, PM-JAY, PPF, SSY, APY) readable."
         : "Respond strictly in clear, simple, jargon-free English.";
 
+    const allowedList = [
+      "pm-kisan",
+      "pm-jay",
+      "ujjwala",
+      "ppf",
+      "ssy",
+      "apy",
+      "pm-surya-ghar",
+      "pm-vishwakarma",
+      "pmay",
+      "pm-mudra",
+      "pm-svanidhi",
+      "pmfby",
+      "kcc",
+      "pmjjby",
+      "pmsby",
+      "pmmvy",
+      "e-shram",
+      "pmjdy",
+      "nsp",
+      "pm-vidyalaxmi",
+      "skill-india",
+      "stand-up-india",
+      "pm-internship",
+      "nats",
+    ];
+
     const interaction = await ai.interactions.create({
       model: "gemini-helium",
       input: `Q: "${query}"`,
-      system_instruction: `${SCHEME_KNOWLEDGE_BASE}\n${langInstruction}\nAnswer in 2–3 concise sentences, list matching IDs from ["pm-kisan","pm-jay","ujjwala","ppf","ssy","apy"], and up to 3 documents.`,
+      system_instruction: `${SCHEME_KNOWLEDGE_BASE}\n${langInstruction}\nAnswer in 2–3 concise sentences, list matching IDs strictly from ${JSON.stringify(allowedList)}, and up to 4 documents.`,
       generation_config: {
         thinking_level: "minimal",
       },
@@ -197,12 +195,12 @@ app.post("/api/ask", async (req: Request, res: Response): Promise<void> => {
             matchedSchemeIds: {
               type: "array",
               items: { type: "string" },
-              description: "Relevant scheme IDs strictly from pm-kisan, pm-jay, ujjwala, ppf, ssy, apy.",
+              description: "Relevant scheme IDs strictly from the 24 listed scheme IDs.",
             },
             keyDocuments: {
               type: "array",
               items: { type: "string" },
-              description: "Up to 3 most important documents to keep ready.",
+              description: "Up to 4 most important documents to keep ready.",
             },
           },
           required: ["answer", "matchedSchemeIds", "keyDocuments"],
@@ -227,7 +225,7 @@ app.post("/api/ask", async (req: Request, res: Response): Promise<void> => {
       keyDocuments?: string[];
     };
 
-    const allowedIds = new Set(["pm-kisan", "pm-jay", "ujjwala", "ppf", "ssy", "apy"]);
+    const allowedIds = new Set(allowedList);
     const matchedSchemeIds = Array.isArray(parsed.matchedSchemeIds)
       ? parsed.matchedSchemeIds.filter((id) => typeof id === "string" && allowedIds.has(id))
       : [];
@@ -260,7 +258,7 @@ app.post("/api/ask", async (req: Request, res: Response): Promise<void> => {
 });
 
 app.get("/api/health", (_req: Request, res: Response) => {
-  res.json({ status: "ok", schemesCount: 6 });
+  res.json({ status: "ok", schemesCount: 24, portalsCount: 49 });
 });
 
 async function startServer(): Promise<void> {

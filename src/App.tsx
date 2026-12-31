@@ -14,8 +14,9 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { SCHEMES } from "./data/schemes";
+import { ALL_SCHEMES } from "./data/allSchemes";
 import type { Language, SchemeCategory, SchemeData } from "./data/schemes";
+import { PORTALS } from "./data/portals";
 import { UI_COPY } from "./data/translations";
 import {
   AshokaChakraMark,
@@ -24,11 +25,33 @@ import {
 } from "./components/CivicEmblems";
 import { SchemeCard } from "./components/SchemeCard";
 import { SchemeDetailModal } from "./components/SchemeDetailModal";
+import { PortalsDirectory } from "./components/PortalsDirectory";
+import { runOfflineAssistant } from "./utils/offlineAssistant";
+import type { OfflineAiResult, ReplyTone } from "./utils/offlineAssistant";
 
 interface AiGuideResult {
   answer: string;
+  answerEnglish?: string;
+  answerHinglish?: string;
+  answerHindi?: string;
+  quickTip?: string;
   matchedSchemeIds: string[];
   keyDocuments: string[];
+  isOffline?: boolean;
+}
+
+function renderBoldText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={idx} className="font-semibold text-[#102A54] dark:text-[#F8FAFC]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
 }
 
 interface SpeechRecognitionInstance {
@@ -68,13 +91,16 @@ const CATEGORIES: SchemeCategory[] = [
   "farming",
   "health",
   "cooking",
+  "housing",
+  "business",
+  "education",
   "savings",
   "pension",
 ];
 
 // Precomputed once at module load for sub-millisecond instant keyword matching
 const SCHEME_SEARCH_INDEX = new Map<string, string>(
-  SCHEMES.map((scheme) => [
+  ALL_SCHEMES.map((scheme) => [
     scheme.id,
     [
       scheme.code,
@@ -137,6 +163,7 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResult, setAiResult] = useState<AiGuideResult | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [replyTone, setReplyTone] = useState<ReplyTone>("hinglish");
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -173,7 +200,7 @@ export default function App() {
 
   const filteredSchemes = useMemo(() => {
     const list: { scheme: SchemeData; score: number }[] = [];
-    for (const scheme of SCHEMES) {
+    for (const scheme of ALL_SCHEMES) {
       if (activeCategory !== "all" && scheme.category !== activeCategory) {
         continue;
       }
@@ -264,6 +291,50 @@ export default function App() {
     }
   };
 
+  const handleAskOffline = (customQuery?: string, toneOverride?: ReplyTone) => {
+    const q = (customQuery ?? searchQuery).trim();
+    if (!q) {
+      searchInputRef.current?.focus();
+      return;
+    }
+    aiAbortRef.current?.abort();
+    setAiLoading(false);
+    setAiError(null);
+    const activeTone = toneOverride ?? (language === "hi" ? "hindi" : replyTone);
+    const offline: OfflineAiResult = runOfflineAssistant(q, activeTone);
+    setAiResult({
+      answer: offline.answer,
+      answerEnglish: offline.answerEnglish,
+      answerHinglish: offline.answerHinglish,
+      answerHindi: offline.answerHindi,
+      quickTip: offline.quickTip,
+      matchedSchemeIds: offline.matchedSchemeIds,
+      keyDocuments: offline.keyDocuments,
+      isOffline: true,
+    });
+  };
+
+  const handleToneChange = (nextTone: ReplyTone) => {
+    setReplyTone(nextTone);
+    if (aiResult?.isOffline && searchQuery.trim()) {
+      handleAskOffline(searchQuery, nextTone);
+    } else if (aiResult?.isOffline) {
+      setAiResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              answer:
+                nextTone === "hinglish"
+                  ? prev.answerHinglish ?? prev.answer
+                  : nextTone === "hindi"
+                  ? prev.answerHindi ?? prev.answer
+                  : prev.answerEnglish ?? prev.answer,
+            }
+          : null
+      );
+    }
+  };
+
   const handleAskAi = async (customQuery?: string) => {
     const q = (customQuery ?? searchQuery).trim();
     if (!q) {
@@ -288,7 +359,6 @@ export default function App() {
 
     setAiLoading(true);
     setAiError(null);
-    setAiResult(null);
 
     try {
       const response = await fetch("/api/ask", {
@@ -303,8 +373,8 @@ export default function App() {
         setAiError(
           data.error ||
             (language === "hi"
-              ? "उत्तर प्राप्त करने में समस्या आई।"
-              : "Unable to get an answer right now.")
+              ? "ऑनलाइन उत्तर अभी उपलब्ध नहीं है। ऊपर ऑफलाइन उत्तर तुरंत देख सकते हैं।"
+              : "Online AI reply is unavailable right now. Your instant offline reply stays visible.")
         );
         return;
       }
@@ -315,6 +385,7 @@ export default function App() {
           ? data.matchedSchemeIds
           : [],
         keyDocuments: Array.isArray(data.keyDocuments) ? data.keyDocuments : [],
+        isOffline: false,
       };
       aiCacheRef.current.set(cacheKey, result);
       setAiResult(result);
@@ -324,8 +395,8 @@ export default function App() {
       }
       setAiError(
         language === "hi"
-          ? "सर्वर से संपर्क नहीं हो सका। आप नीचे दी गई सभी 6 योजनाएँ सीधे देख सकते हैं।"
-          : "Could not connect to the assistant server. You can browse all 6 schemes directly below."
+          ? "ऑनलाइन सर्वर से संपर्क नहीं हो सका — ऑफलाइन उत्तर ऊपर उपलब्ध है।"
+          : "Could not reach the online server — your instant offline answer is ready above."
       );
     } finally {
       if (aiAbortRef.current === controller) {
@@ -339,23 +410,13 @@ export default function App() {
     const trimmed = searchQuery.trim();
     if (!trimmed) return;
     setActiveCategory("all");
-    // Short keywords match instantly client-side; longer natural questions invoke AI
-    const wordCount = trimmed.split(/\s+/).length;
-    if (wordCount >= 4 || trimmed.includes("?")) {
-      void handleAskAi(trimmed);
-    }
-    document
-      .getElementById("schemes")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    handleAskOffline(trimmed);
   };
 
   const handleSuggestionClick = (term: string) => {
     setSearchQuery(term);
     setActiveCategory("all");
-    setAiError(null);
-    document
-      .getElementById("schemes")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    handleAskOffline(term);
   };
 
   const handleClear = () => {
@@ -398,16 +459,22 @@ export default function App() {
             JanSahayak AI
           </a>
 
-          {/* Zone 2: 4 concise single-line nav links */}
+          {/* Zone 2: 5 concise single-line nav links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-[14px] font-medium text-[#52525B] dark:text-[#CBD5E1]"
+            className="hidden md:flex items-center gap-6 text-[14px] font-medium text-[#52525B] dark:text-[#CBD5E1]"
           >
             <a
               href="#schemes"
               className="hover:text-[#102A54] dark:hover:text-[#F59E0B] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               {copy.navSchemes}
+            </a>
+            <a
+              href="#portals"
+              className="hover:text-[#102A54] dark:hover:text-[#F59E0B] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {copy.navPortals}
             </a>
             <a
               href="#how-it-works"
@@ -561,12 +628,12 @@ export default function App() {
 
                   <button
                     type="button"
-                    onClick={() => void handleAskAi()}
-                    disabled={aiLoading || !searchQuery.trim()}
+                    onClick={() => handleAskOffline()}
+                    disabled={!searchQuery.trim()}
                     className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[#102A54] dark:bg-[#F59E0B] text-white dark:text-[#0D1321] text-[13px] font-semibold hover:bg-[#0B1E3D] dark:hover:bg-[#FBBF24] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102A54] dark:focus-visible:ring-[#F59E0B]"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>{aiLoading ? copy.askAiLoading : copy.askAiButton}</span>
+                    <span>{copy.askAiButton}</span>
                   </button>
                 </div>
               </div>
@@ -619,31 +686,72 @@ export default function App() {
 
             {aiResult && (
               <div className="mt-6 text-left rounded-xl border border-[#102A54]/30 dark:border-[#F59E0B]/40 bg-white dark:bg-[#141C2E] p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-4 pb-3 border-b border-[#ECE9E2] dark:border-[#26324A]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#ECE9E2] dark:border-[#26324A]">
                   <div className="flex items-center gap-2.5">
                     <AshokaChakraMark className="w-5 h-5 text-[#102A54] dark:text-[#F59E0B]" />
                     <h2 className="font-serif text-lg font-semibold text-[#102A54] dark:text-[#F1F5F9]">
                       {copy.askAiCardTitle}
                     </h2>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setAiResult(null)}
-                    className="text-xs font-medium text-[#52525B] dark:text-[#94A3B8] hover:text-[#18181B] dark:hover:text-[#F1F5F9] cursor-pointer whitespace-nowrap"
-                  >
-                    {copy.askAiClose}
-                  </button>
+
+                  <div className="flex items-center gap-3">
+                    {aiResult.isOffline && (
+                      <div
+                        className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[#F3F1EC] dark:bg-[#101727] border border-[#E4E1D9] dark:border-[#26324A]"
+                        role="group"
+                        aria-label="Reply tone"
+                      >
+                        {(["hinglish", "english", "hindi"] as ReplyTone[]).map((tone) => (
+                          <button
+                            key={tone}
+                            type="button"
+                            onClick={() => handleToneChange(tone)}
+                            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                              replyTone === tone
+                                ? "bg-white dark:bg-[#24324B] text-[#102A54] dark:text-[#F8FAFC] font-semibold"
+                                : "text-[#52525B] dark:text-[#94A3B8] hover:text-[#18181B] dark:hover:text-[#F1F5F9]"
+                            }`}
+                          >
+                            {tone === "hinglish" ? "Hinglish" : tone === "english" ? "English" : "हिंदी"}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setAiResult(null)}
+                      className="text-xs font-medium text-[#52525B] dark:text-[#94A3B8] hover:text-[#18181B] dark:hover:text-[#F1F5F9] cursor-pointer whitespace-nowrap"
+                    >
+                      {copy.askAiClose}
+                    </button>
+                  </div>
                 </div>
 
                 <p className="mt-3.5 text-[15px] leading-relaxed text-[#18181B] dark:text-[#E2E8F0]">
-                  {aiResult.answer}
+                  {renderBoldText(aiResult.answer)}
                 </p>
+
+                {aiResult.isOffline && replyTone === "hinglish" && aiResult.answerEnglish && (
+                  <p className="mt-2.5 pt-2.5 border-t border-dashed border-[#ECE9E2] dark:border-[#26324A] text-[14px] leading-relaxed text-[#52525B] dark:text-[#CBD5E1]">
+                    <span className="font-semibold text-[#18181B] dark:text-[#F1F5F9] mr-1.5">
+                      English:
+                    </span>
+                    {renderBoldText(aiResult.answerEnglish)}
+                  </p>
+                )}
+
+                {aiResult.quickTip && (
+                  <p className="mt-3 text-[13px] text-[#166534] dark:text-[#4ADE80] leading-relaxed">
+                    {renderBoldText(aiResult.quickTip)}
+                  </p>
+                )}
 
                 {aiResult.matchedSchemeIds.length > 0 && (
                   <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-[#52525B] dark:text-[#94A3B8]">{copy.askAiMatchedLabel}</span>
                     {aiResult.matchedSchemeIds.map((id) => {
-                      const found = SCHEMES.find((s) => s.id === id);
+                      const found = ALL_SCHEMES.find((s) => s.id === id);
                       if (!found) return null;
                       return (
                         <button
@@ -670,9 +778,29 @@ export default function App() {
                   </div>
                 )}
 
-                <p className="mt-3 text-[12px] text-[#71717A] dark:text-[#64748B]">
-                  {copy.askAiFallbackHint}
-                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#71717A] dark:text-[#64748B]">
+                  <span>
+                    {aiResult.isOffline
+                      ? language === "hi"
+                        ? `तुरंत ऑफलाइन सहायक · ${ALL_SCHEMES.length} योजनाएँ एवं ${PORTALS.length} पोर्टल`
+                        : `Instant offline assistant · ${ALL_SCHEMES.length} schemes & ${PORTALS.length} portals`
+                      : copy.askAiFallbackHint}
+                  </span>
+                  {aiResult.isOffline && (
+                    <button
+                      type="button"
+                      onClick={() => void handleAskAi()}
+                      disabled={aiLoading}
+                      className="font-medium text-[#102A54] dark:text-[#F59E0B] hover:underline disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                    >
+                      {aiLoading
+                        ? copy.askAiLoading
+                        : language === "hi"
+                        ? "विस्तृत ऑनलाइन उत्तर लें"
+                        : "Get detailed online reply"}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -718,7 +846,7 @@ export default function App() {
 
             <div className="flex items-center gap-4 text-[13px] text-[#52525B] dark:text-[#94A3B8] shrink-0">
               <span className="tabular-nums">
-                {copy.resultsShowing(filteredSchemes.length, SCHEMES.length)}
+                {copy.resultsShowing(filteredSchemes.length, ALL_SCHEMES.length)}
               </span>
               {(searchQuery || activeCategory !== "all") && (
                 <button
@@ -757,7 +885,7 @@ export default function App() {
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() => void handleAskAi()}
+                  onClick={() => handleAskOffline()}
                   className="px-4 py-2.5 rounded-lg bg-[#102A54] dark:bg-[#F59E0B] text-white dark:text-[#0D1321] text-sm font-semibold hover:bg-[#0B1E3D] dark:hover:bg-[#FBBF24] transition-colors cursor-pointer"
                 >
                   {copy.askAiButton}
@@ -773,6 +901,9 @@ export default function App() {
             </div>
           )}
         </section>
+
+        {/* Government Portals & Job/Result Hub (42 Portals) */}
+        <PortalsDirectory language={language} />
 
         {/* How It Works — Editorial Numbered Sequence */}
         <section
@@ -821,9 +952,9 @@ export default function App() {
             </p>
           </div>
 
-          <div className="mt-8 overflow-x-auto rounded-xl border border-[#E4E1D9] dark:border-[#26324A] bg-white dark:bg-[#141C2E]">
+          <div className="mt-8 overflow-auto max-h-[560px] rounded-xl border border-[#E4E1D9] dark:border-[#26324A] bg-white dark:bg-[#141C2E]">
             <table className="w-full min-w-[720px] text-left border-collapse">
-              <thead>
+              <thead className="sticky top-0 z-10">
                 <tr className="border-b border-[#E4E1D9] dark:border-[#26324A] bg-[#F8F6F2] dark:bg-[#101727] text-[12px] font-semibold text-[#52525B] dark:text-[#94A3B8]">
                   <th className="py-3.5 px-5">{copy.colScheme}</th>
                   <th className="py-3.5 px-4">{copy.colCategory}</th>
@@ -832,8 +963,8 @@ export default function App() {
                   <th className="py-3.5 px-5 text-right">{copy.colPortal}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECE9E2] dark:divide-[#26324A] text-[14px]">
-                {SCHEMES.map((scheme) => (
+              <tbody className="divide-y divide-[#ECE9E2] dark:divide-[#26324A] text-[13.5px]">
+                {ALL_SCHEMES.map((scheme) => (
                   <tr
                     key={scheme.id}
                     className="hover:bg-[#FAF9F6] dark:hover:bg-[#1A243B] transition-colors"
@@ -889,8 +1020,8 @@ export default function App() {
               </p>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
-              {SCHEMES.map((scheme) => {
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
+              {ALL_SCHEMES.map((scheme) => {
                 const primaryPhone = scheme.helplines[0];
                 const isCopied = copiedHelpline === primaryPhone;
                 return (
@@ -957,17 +1088,19 @@ export default function App() {
               </p>
             </div>
 
-            <div className="md:col-span-4 space-y-2 text-[13px]">
+            <div className="md:col-span-5 space-y-2 text-[13px]">
               <p className="font-semibold text-[#18181B] dark:text-[#E2E8F0] mb-2">
-                {language === "hi" ? "शामिल योजनाएँ" : "Covered schemes"}
+                {language === "hi"
+                  ? `शामिल योजनाएँ (${ALL_SCHEMES.length})`
+                  : `Covered schemes (${ALL_SCHEMES.length})`}
               </p>
-              <ul className="space-y-1.5 text-[#52525B] dark:text-[#94A3B8]">
-                {SCHEMES.map((s) => (
-                  <li key={s.id}>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[#52525B] dark:text-[#94A3B8]">
+                {ALL_SCHEMES.map((s) => (
+                  <li key={s.id} className="truncate">
                     <button
                       type="button"
                       onClick={() => setSelectedScheme(s)}
-                      className="hover:text-[#102A54] dark:hover:text-[#F59E0B] hover:underline cursor-pointer"
+                      className="text-left hover:text-[#102A54] dark:hover:text-[#F59E0B] hover:underline cursor-pointer truncate max-w-full"
                     >
                       {s.shortName[language]}
                     </button>
@@ -976,7 +1109,7 @@ export default function App() {
               </ul>
             </div>
 
-            <div className="md:col-span-3 space-y-2 text-[13px] text-[#52525B] dark:text-[#94A3B8]">
+            <div className="md:col-span-2 space-y-2 text-[13px] text-[#52525B] dark:text-[#94A3B8]">
               <p className="font-semibold text-[#18181B] dark:text-[#E2E8F0]">
                 {language === "hi" ? "परियोजना विवरण" : "Project"}
               </p>

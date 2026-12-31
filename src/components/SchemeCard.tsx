@@ -19,6 +19,7 @@ export function SchemeCard({
 }: SchemeCardProps) {
   const copy = UI_COPY[language];
   const [imgError, setImgError] = useState(false);
+  const showCrestBanner = !scheme.image || imgError;
 
   return (
     <article
@@ -28,14 +29,14 @@ export function SchemeCard({
           : "border-[#E4E1D9] dark:border-[#26324A] hover:border-[#102A54]/45 dark:hover:border-[#93C5FD]/50"
       }`}
     >
-      {/* 4:3 Documentary photo with CSS/emblem fallback */}
+      {/* 4:3 Documentary photo for flagship 6, or intentional civic crest banner for additional schemes */}
       <button
         type="button"
         onClick={() => onSelect(scheme)}
         className="relative aspect-[4/3] w-full overflow-hidden bg-[#F3F1EC] dark:bg-[#0F172A] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#102A54] dark:focus-visible:ring-[#F59E0B]"
         aria-label={`${scheme.shortName[language]} — ${copy.viewDetails}`}
       >
-        {!imgError ? (
+        {!showCrestBanner ? (
           <img
             src={scheme.image}
             alt={scheme.imageAlt[language]}
@@ -45,10 +46,13 @@ export function SchemeCard({
             className="w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F3F1EC] to-[#E6E2D8] dark:from-[#1E293B] dark:to-[#0F172A] p-6 text-center">
-            <SchemeEmblem schemeId={scheme.id} className="w-14 h-14 mb-3" />
-            <p className="font-serif text-lg font-semibold text-[#18181B] dark:text-[#F1F5F9]">
-              {scheme.shortName[language]}
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F7F5F0] via-[#F1EFE9] to-[#E9E6DE] dark:from-[#172136] dark:via-[#121A2C] dark:to-[#0E1525] p-6 text-center transition-transform duration-300 ease-out group-hover:scale-[1.02]">
+            <SchemeEmblem schemeId={scheme.id} className="w-16 h-16 mb-3" />
+            <p className="font-mono text-[12px] font-semibold tracking-wider text-[#102A54] dark:text-[#93C5FD]">
+              {scheme.code}
+            </p>
+            <p className="mt-1 text-[12px] text-[#52525B] dark:text-[#94A3B8] max-w-[200px] leading-snug">
+              {scheme.ministry[language]}
             </p>
           </div>
         )}

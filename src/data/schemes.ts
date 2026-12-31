@@ -1,12 +1,39 @@
 export type Language = "en" | "hi";
 
-export type SchemeId = "pm-kisan" | "pm-jay" | "ujjwala" | "ppf" | "ssy" | "apy";
+export type SchemeId =
+  | "pm-kisan"
+  | "pm-jay"
+  | "ujjwala"
+  | "ppf"
+  | "ssy"
+  | "apy"
+  | "pm-surya-ghar"
+  | "pm-vishwakarma"
+  | "pmay"
+  | "pm-mudra"
+  | "pm-svanidhi"
+  | "pmfby"
+  | "kcc"
+  | "pmjjby"
+  | "pmsby"
+  | "pmmvy"
+  | "e-shram"
+  | "pmjdy"
+  | "nsp"
+  | "pm-vidyalaxmi"
+  | "skill-india"
+  | "stand-up-india"
+  | "pm-internship"
+  | "nats";
 
 export type SchemeCategory =
   | "all"
   | "farming"
   | "health"
   | "cooking"
+  | "housing"
+  | "business"
+  | "education"
   | "savings"
   | "pension";
 

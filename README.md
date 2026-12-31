@@ -6,7 +6,13 @@
 
 ### Simple Bilingual Guide to Indian Government Schemes & Citizen Portals
 
-**Type or speak in English, Hindi, or Hinglish to explore 22 verified government schemes and 42 essential portals — with instant offline AI replies, calculators, and printable checklists.**
+**Type or speak in English, Hindi, or Hinglish to explore 24 verified government schemes and 49 essential portals — with instant offline AI replies, calculators, and printable checklists.**
+
+<p align="center">
+  <a href="https://jan-sahayak-ai-alpha.vercel.app/">
+    <img src="https://img.shields.io/badge/Live_Website-jan--sahayak--ai--alpha.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo on Vercel" />
+  </a>
+</p>
 
 <br />
 
@@ -31,6 +37,7 @@
 </p>
 
 <p align="center">
+  <a href="https://jan-sahayak-ai-alpha.vercel.app/"><strong>🌐 Live Website</strong></a> •
   <a href="#-about-jansahayak-ai">About</a> •
   <a href="#-schemes-covered-24">Schemes (24)</a> •
   <a href="#-portals--jobresult-hub-49">Portals (49)</a> •
@@ -47,7 +54,9 @@
 
 ## ✨ About JanSahayak AI
 
-Official government scheme information is often spread across dozens of portals, PDFs, and formal circulars. **JanSahayak AI** brings **22 flagship Indian welfare, health, housing, energy, business loan, education, savings, and pension schemes** together with a **42-portal directory** (including **UMANG**, **myScheme**, **DigiLocker**, **SSC**, **UPSC**, **EPFO**, **Passport Seva**, and **Sarkari Result**) in one calm, bilingual web guide.
+Official government scheme information is often spread across dozens of portals, PDFs, and formal circulars. **JanSahayak AI** brings **24 flagship Indian welfare, health, housing, energy, business loan, internship, education, savings, and pension schemes** together with a **49-portal directory** (including **PM Internship**, **AICTE**, **NATS**, **UMANG**, **myScheme**, **DigiLocker**, **SSC**, **UPSC**, **EPFO**, **Passport Seva**, and **Sarkari Result**) in one calm, bilingual web guide.
+
+> **Live App:** [https://jan-sahayak-ai-alpha.vercel.app/](https://jan-sahayak-ai-alpha.vercel.app/)
 
 Whether you type or speak in **English, Hindi, or Hinglish** (e.g., `kheti`, `solar`, `mudra loan`, `sarkari result`, `beti`, `pension`), the **instant offline AI assistant** responds immediately in **Hinglish + English** (or pure Hindi), pairs matching schemes and checklists, and optionally fetches a deeper online reply via `/api/ask`.
 
@@ -217,7 +226,7 @@ NODE_ENV=production npm start
 
 ### `POST /api/ask`
 
-Returns a concise, plain-language explanation grounded in all 22 verified schemes and key portals.
+Returns a concise, plain-language explanation grounded in all 24 verified schemes and key portals.
 
 **Request Body:**
 
@@ -249,8 +258,8 @@ Service check returning `{ "status": "ok", "schemesCount": 24, "portalsCount": 4
 - [x] Bilingual English & Hindi interface with Light/Dark theme toggle
 - [x] Voice keyword search (`en-IN` & `hi-IN`) + sub-millisecond indexed filtering
 - [x] Instant offline AI assistant in Hinglish, English & Hindi
-- [x] 22 verified central schemes (farming, health, housing, energy, business, education, savings, pension)
-- [x] 42-portal hub (UMANG, myScheme, DigiLocker, Sarkari Result, SSC, UPSC, EPFO & more)
+- [x] 24 verified central schemes (farming, health, housing, energy, business, internships, education, savings, pension)
+- [x] 49-portal hub (PM Internship, NATS, AICTE, UMANG, myScheme, DigiLocker, Sarkari Result, SSC, UPSC, EPFO & more)
 - [x] Fixed printable / copyable / downloadable `.html` document checklists
 - [x] PPF, SSY, and APY benefit calculators
 - [x] Server-side grounded Gemini assistant (`/api/ask`)
@@ -273,6 +282,9 @@ Service check returning `{ "status": "ok", "schemesCount": 24, "portalsCount": 4
 **Developed & managed by [Ankit Singh (`devankit624`)](https://github.com/devankit624)**
 
 <p align="center">
+  <a href="https://jan-sahayak-ai-alpha.vercel.app/">
+    <img src="https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
+  </a>
   <a href="https://github.com/devankit624">
     <img src="https://img.shields.io/badge/GitHub-devankit624-18181B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
   </a>

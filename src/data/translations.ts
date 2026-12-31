@@ -1,0 +1,277 @@
+import type { Language, SchemeCategory } from "./schemes";
+
+export interface UIStrings {
+  brand: string;
+  navSchemes: string;
+  navHow: string;
+  navCompare: string;
+  navHelplines: string;
+  langToggle: string;
+  kicker: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  searchPlaceholder: string;
+  searchButton: string;
+  askAiButton: string;
+  askAiLoading: string;
+  voiceStart: string;
+  voiceStop: string;
+  voiceListening: string;
+  voiceUnsupported: string;
+  voiceHint: string;
+  tryLabel: string;
+  suggestions: string[];
+  categories: Record<SchemeCategory, string>;
+  resultsShowing: (count: number, total: number) => string;
+  clearSearch: string;
+  noResultsTitle: string;
+  noResultsDesc: string;
+  askAiCardTitle: string;
+  askAiMatchedLabel: string;
+  askAiDocsLabel: string;
+  askAiClose: string;
+  askAiFallbackHint: string;
+  viewDetails: string;
+  docsCountLabel: (n: number) => string;
+  howTitle: string;
+  howSubtitle: string;
+  howSteps: { num: string; title: string; desc: string }[];
+  compareTitle: string;
+  compareSubtitle: string;
+  colScheme: string;
+  colCategory: string;
+  colBenefit: string;
+  colEligibility: string;
+  colPortal: string;
+  helplinesTitle: string;
+  helplinesSubtitle: string;
+  helplineCopy: string;
+  helplineCopied: string;
+  modalWhatOffers: string;
+  modalWhoFor: string;
+  modalExclusions: string;
+  modalDocsTitle: string;
+  modalDocsSubtitle: string;
+  modalDocsReady: (checked: number, total: number) => string;
+  modalPrint: string;
+  modalHowApply: string;
+  modalOfficialPortal: string;
+  modalHelpline: string;
+  modalClose: string;
+  calcTitlePpf: string;
+  calcTitleSsy: string;
+  calcTitleApy: string;
+  calcAnnualLabel: string;
+  calcInvested: string;
+  calcInterest: string;
+  calcMaturity: string;
+  calcDisclaimer: string;
+  calcApyAgeLabel: string;
+  calcApyPensionLabel: string;
+  calcApyMonthlyOut: string;
+  calcApyCorpus: string;
+  disclaimerTitle: string;
+  disclaimerBody: string;
+  footerCredit: string;
+}
+
+export const UI_COPY: Record<Language, UIStrings> = {
+  en: {
+    brand: "JanSahayak AI",
+    navSchemes: "Schemes",
+    navHow: "How It Works",
+    navCompare: "Compare",
+    navHelplines: "Helplines",
+    langToggle: "हिंदी",
+    kicker: "Citizen Reference Guide · English & Hindi",
+    heroTitle: "Six Indian government schemes, explained simply.",
+    heroSubtitle:
+      "Type or speak a keyword in English or Hindi to see what a scheme offers, who it is for, and which documents to keep ready.",
+    searchPlaceholder: "Search by topic, scheme, or need — e.g. farmer, hospital, gas, daughter, pension…",
+    searchButton: "Search",
+    askAiButton: "Ask JanSahayak AI",
+    askAiLoading: "Checking…",
+    voiceStart: "Speak keyword",
+    voiceStop: "Stop listening",
+    voiceListening: "Listening… speak in English or Hindi",
+    voiceUnsupported: "Voice search is not supported in this browser. Please type your keyword.",
+    voiceHint: "Microphone searches in Indian English or Hindi.",
+    tryLabel: "Try:",
+    suggestions: ["farmer ₹6,000", "hospital cover", "free gas", "girl child", "tax-free savings", "monthly pension"],
+    categories: {
+      all: "All Schemes",
+      farming: "Farming",
+      health: "Health",
+      cooking: "Cooking Fuel",
+      savings: "Savings",
+      pension: "Pension",
+    },
+    resultsShowing: (count, total) => `Showing ${count} of ${total} schemes`,
+    clearSearch: "Reset search",
+    noResultsTitle: "No direct scheme match found",
+    noResultsDesc: "Try a simpler word like farmer, hospital, gas, savings, daughter, or pension — or ask JanSahayak AI in plain words.",
+    askAiCardTitle: "JanSahayak AI Answer",
+    askAiMatchedLabel: "Relevant schemes:",
+    askAiDocsLabel: "Documents to keep ready:",
+    askAiClose: "Dismiss",
+    askAiFallbackHint: "Answer grounded strictly in the six verified government schemes listed on this page.",
+    viewDetails: "Read full guide",
+    docsCountLabel: (n) => `${n} documents`,
+    howTitle: "How to use this guide",
+    howSubtitle: "Designed so you can understand your options in under a minute before visiting a bank, post office, CSC, or official portal.",
+    howSteps: [
+      {
+        num: "01.",
+        title: "Type or speak in your language",
+        desc: "Enter a plain keyword or tap the microphone to speak in English or Hindi — words like kheti, ilaj, gas, beti, or pension all work.",
+      },
+      {
+        num: "02.",
+        title: "Check benefits & who qualifies",
+        desc: "Open any scheme card to read exact payouts, interest rates, eligibility criteria, and important exclusions without official jargon.",
+      },
+      {
+        num: "03.",
+        title: "Tick off documents before you go",
+        desc: "Use the built-in document checklist, print it if needed, and head straight to the verified official portal or nearest helpline.",
+      },
+    ],
+    compareTitle: "At-a-glance comparison",
+    compareSubtitle: "Quick summary of benefits, eligibility age, and verified government portals across all six schemes.",
+    colScheme: "Scheme",
+    colCategory: "Sector",
+    colBenefit: "Key Benefit",
+    colEligibility: "Who Can Apply",
+    colPortal: "Official Portal",
+    helplinesTitle: "Official helplines & public portals",
+    helplinesSubtitle: "Always verify final applications on official .gov.in portals or toll-free government lines.",
+    helplineCopy: "Copy",
+    helplineCopied: "Copied",
+    modalWhatOffers: "What this scheme offers",
+    modalWhoFor: "Who it is for",
+    modalExclusions: "Key exclusions to note",
+    modalDocsTitle: "Documents to keep ready",
+    modalDocsSubtitle: "Check off each document as you gather it before applying.",
+    modalDocsReady: (checked, total) => `${checked} of ${total} ready`,
+    modalPrint: "Print checklist",
+    modalHowApply: "Simple steps to apply",
+    modalOfficialPortal: "Open official portal",
+    modalHelpline: "Toll-free helpline",
+    modalClose: "Close guide",
+    calcTitlePpf: "15-Year PPF Savings Estimator",
+    calcTitleSsy: "21-Year Sukanya Samriddhi Estimator",
+    calcTitleApy: "APY Monthly Contribution Lookup",
+    calcAnnualLabel: "Yearly deposit",
+    calcInvested: "Total deposited",
+    calcInterest: "Estimated interest",
+    calcMaturity: "Estimated maturity",
+    calcDisclaimer: "Illustrative estimate at current notified rate (compounded annually). Actual Government rates are reviewed quarterly.",
+    calcApyAgeLabel: "Your joining age",
+    calcApyPensionLabel: "Monthly pension at age 60",
+    calcApyMonthlyOut: "Monthly auto-debit",
+    calcApyCorpus: "Indicative nominee corpus",
+    disclaimerTitle: "Independent public guide",
+    disclaimerBody:
+      "JanSahayak AI is an independent citizen information project built to simplify public welfare information. It is not an official Government of India website. Always verify current rates, dates, and eligibility on the linked .gov.in portals.",
+    footerCredit: "Developed & managed by devankit624",
+  },
+  hi: {
+    brand: "JanSahayak AI",
+    navSchemes: "योजनाएँ",
+    navHow: "कैसे उपयोग करें",
+    navCompare: "तुलना",
+    navHelplines: "हेल्पलाइन",
+    langToggle: "English",
+    kicker: "नागरिक मार्गदर्शिका · हिंदी एवं अंग्रेजी",
+    heroTitle: "भारत की छह प्रमुख सरकारी योजनाएँ, आसान भाषा में।",
+    heroSubtitle:
+      "हिंदी या अंग्रेजी में कोई शब्द लिखें या बोलकर खोजें और जानें कि योजना क्या लाभ देती है, किसके लिए है और कौन से दस्तावेज तैयार रखें।",
+    searchPlaceholder: "विषय या योजना लिखें — जैसे किसान, अस्पताल, गैस, बेटी, बचत, पेंशन…",
+    searchButton: "खोजें",
+    askAiButton: "JanSahayak AI से पूछें",
+    askAiLoading: "जाँच रहे हैं…",
+    voiceStart: "बोलकर खोजें",
+    voiceStop: "सुनना बंद करें",
+    voiceListening: "सुन रहे हैं… हिंदी या अंग्रेजी में बोलें",
+    voiceUnsupported: "इस ब्राउज़र में वॉइस खोज उपलब्ध नहीं है। कृपया शब्द टाइप करें।",
+    voiceHint: "माइक्रोफ़ोन हिंदी और अंग्रेजी दोनों समझता है।",
+    tryLabel: "खोजकर देखें:",
+    suggestions: ["किसान ₹6,000", "अस्पताल इलाज", "मुफ्त गैस", "बेटी की बचत", "कर-मुक्त बचत", "मासिक पेंशन"],
+    categories: {
+      all: "सभी योजनाएँ",
+      farming: "खेती-किसानी",
+      health: "स्वास्थ्य",
+      cooking: "रसोई गैस",
+      savings: "बचत",
+      pension: "पेंशन",
+    },
+    resultsShowing: (count, total) => `${total} में से ${count} योजनाएँ दिखाई जा रही हैं`,
+    clearSearch: "खोज साफ करें",
+    noResultsTitle: "कोई सीधी योजना नहीं मिली",
+    noResultsDesc: "किसान, अस्पताल, गैस, बेटी, बचत या पेंशन जैसे सरल शब्द आज़माएँ — या ऊपर दिए बटन से AI सहायक से पूछें।",
+    askAiCardTitle: "JanSahayak AI का उत्तर",
+    askAiMatchedLabel: "उपयुक्त योजनाएँ:",
+    askAiDocsLabel: "तैयार रखने योग्य दस्तावेज:",
+    askAiClose: "बंद करें",
+    askAiFallbackHint: "यह उत्तर केवल इसी पृष्ठ पर दी गई छह सत्यापित सरकारी योजनाओं की जानकारी पर आधारित है।",
+    viewDetails: "पूरी जानकारी पढ़ें",
+    docsCountLabel: (n) => `${n} दस्तावेज`,
+    howTitle: "इस मार्गदर्शिका का उपयोग कैसे करें",
+    howSubtitle: "बैंक, डाकघर, CSC या सरकारी पोर्टल जाने से पहले एक मिनट में सही जानकारी समझें।",
+    howSteps: [
+      {
+        num: "01.",
+        title: "अपनी भाषा में लिखें या बोलें",
+        desc: "सामान्य कीवर्ड लिखें या माइक्रोफ़ोन दबाकर हिंदी या अंग्रेजी में बोलें — जैसे खेती, इलाज, गैस, बेटी या पेंशन।",
+      },
+      {
+        num: "02.",
+        title: "लाभ और पात्रता जाँचें",
+        desc: "किसी भी योजना कार्ड पर क्लिक करके राशि, ब्याज दर, पात्रता और महत्वपूर्ण शर्तें सरल शब्दों में पढ़ें।",
+      },
+      {
+        num: "03.",
+        title: "आवेदन से पहले दस्तावेज जाँचें",
+        desc: "चेकलिस्ट पर अपने तैयार कागजों को टिक करें, जरूरत हो तो प्रिंट लें और सीधे आधिकारिक पोर्टल पर जाएँ।",
+      },
+    ],
+    compareTitle: "एक नज़र में तुलना",
+    compareSubtitle: "सभी छह योजनाओं के मुख्य लाभ, आयु सीमा और आधिकारिक पोर्टल की संक्षिप्त तालिका।",
+    colScheme: "योजना",
+    colCategory: "क्षेत्र",
+    colBenefit: "मुख्य लाभ",
+    colEligibility: "पात्रता",
+    colPortal: "आधिकारिक पोर्टल",
+    helplinesTitle: "आधिकारिक हेल्पलाइन और पोर्टल",
+    helplinesSubtitle: "अंतिम आवेदन हमेशा सरकारी .gov.in पोर्टल या टोल-फ्री नंबर से सत्यापित करें।",
+    helplineCopy: "कॉपी",
+    helplineCopied: "कॉपी हुआ",
+    modalWhatOffers: "यह योजना क्या लाभ देती है",
+    modalWhoFor: "यह योजना किसके लिए है",
+    modalExclusions: "ध्यान देने योग्य शर्तें / अपवाद",
+    modalDocsTitle: "तैयार रखने योग्य दस्तावेज",
+    modalDocsSubtitle: "आवेदन से पहले अपने पास मौजूद दस्तावेजों पर टिक लगाएँ।",
+    modalDocsReady: (checked, total) => `${total} में से ${checked} तैयार`,
+    modalPrint: "सूची प्रिंट करें",
+    modalHowApply: "आवेदन के सरल चरण",
+    modalOfficialPortal: "आधिकारिक पोर्टल खोलें",
+    modalHelpline: "टोल-फ्री हेल्पलाइन",
+    modalClose: "बंद करें",
+    calcTitlePpf: "15-वर्षीय PPF बचत अनुमान",
+    calcTitleSsy: "21-वर्षीय सुकन्या समृद्धि अनुमान",
+    calcTitleApy: "APY मासिक किस्त तालिका",
+    calcAnnualLabel: "वार्षिक जमा राशि",
+    calcInvested: "कुल जमा राशि",
+    calcInterest: "अनुमानित ब्याज",
+    calcMaturity: "अनुमानित कुल राशि",
+    calcDisclaimer: "वर्तमान दर पर अनुमानित गणना (वार्षिक चक्रवृद्धि)। सरकार हर तिमाही ब्याज दरों की समीक्षा करती है।",
+    calcApyAgeLabel: "जुड़ने की आपकी उम्र",
+    calcApyPensionLabel: "60 वर्ष पर मासिक पेंशन",
+    calcApyMonthlyOut: "मासिक ऑटो-डेबिट",
+    calcApyCorpus: "नॉमिनी हेतु सांकेतिक राशि",
+    disclaimerTitle: "स्वतंत्र जन-मार्गदर्शिका",
+    disclaimerBody:
+      "JanSahayak AI सरकारी योजनाओं की जानकारी आसान भाषा में देने वाली एक स्वतंत्र नागरिक पहल है। यह भारत सरकार की आधिकारिक वेबसाइट नहीं है। आवेदन से पहले हमेशा संबंधित .gov.in पोर्टल पर ताजा नियमों की पुष्टि करें।",
+    footerCredit: "Developed & managed by devankit624",
+  },
+};

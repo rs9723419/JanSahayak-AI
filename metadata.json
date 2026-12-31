@@ -1,0 +1,6 @@
+{
+  "name": "JanSahayak AI",
+  "description": "A clear bilingual guide to six essential Indian government schemes across farming, health, cooking fuel, savings, and pension. Search or speak in English or Hindi to check benefits, eligibility, and required documents.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
